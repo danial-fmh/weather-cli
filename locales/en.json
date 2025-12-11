@@ -26,5 +26,17 @@
         "wind": "💨 Wind: {wind_speed} km/h {wind_dir}",
         "precipitation": "🌧️ Precipitation: {precipitation} mm",
         "uv": "🔆 UV Index: {uv_index}"
+    },
+    "forecast-info": {
+        "header": "📊 Forecast for {name}, {region}, {country}",
+        "condition": "Condition",
+        "high": "High",
+        "low": "Low",
+        "avg": "Average",
+        "humidity": "Humidity",
+        "precipitation": "Precipitation",
+        "chance_rain": "Chance of Rain",
+        "chance_snow": "Chance of Snow",
+        "max_wind": "Max Wind Speed"
     }
 }
