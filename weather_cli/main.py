@@ -80,6 +80,47 @@ def display_forecast(data, days=3):
     
     print("\n")
 
+def find_condition_in_forecast(data, condition_query, max_days=14):
+    """Find the next day in forecast matching a condition"""
+    forecast_days = data["forecast"]["forecastday"]
+    condition_query_lower = condition_query.lower()
+    
+    for day in forecast_days:
+        day_condition = day["day"]["condition"]["text"].lower()
+        if condition_query_lower in day_condition:
+            return day
+    return None
+
+def display_single_day_forecast(location, day):
+    """Display forecast information for a single day"""
+    print("\n")
+    print(translations["when-info"]["found"].format(
+        name=location["name"],
+        region=location["region"],
+        country=location["country"]
+    ))
+    print("=" * 60)
+    
+    unit = get_unit_symbol()
+    date_obj = datetime.strptime(day["date"], "%Y-%m-%d")
+    date_str = date_obj.strftime("%A, %B %d, %Y")
+    
+    max_temp = convert_temp(day["day"]["maxtemp_c"], day["day"]["maxtemp_f"])
+    min_temp = convert_temp(day["day"]["mintemp_c"], day["day"]["mintemp_f"])
+    avg_temp = convert_temp(day["day"]["avgtemp_c"], day["day"]["avgtemp_f"])
+    
+    print(f"\n📅 {date_str}")
+    print(f"   {translations['forecast-info']['condition']}: {day['day']['condition']['text']}")
+    print(f"   {translations['forecast-info']['high']}: {max_temp}{unit}")
+    print(f"   {translations['forecast-info']['low']}: {min_temp}{unit}")
+    print(f"   {translations['forecast-info']['avg']}: {avg_temp}{unit}")
+    print(f"   {translations['forecast-info']['humidity']}: {day['day']['avghumidity']}%")
+    print(f"   {translations['forecast-info']['precipitation']}: {day['day']['totalprecip_mm']} mm")
+    print(f"   {translations['forecast-info']['chance_rain']}: {day['day']['daily_chance_of_rain']}%")
+    print(f"   {translations['forecast-info']['chance_snow']}: {day['day']['daily_chance_of_snow']}%")
+    print(f"   {translations['forecast-info']['max_wind']}: {day['day']['maxwind_kph']} km/h")
+    print("\n")
+
 @app.command()
 def weather(
     city: str,
@@ -166,6 +207,34 @@ def forecast(
     spinner.stop()
     data = res.json()
     display_forecast(data, days)
+
+@app.command()
+def when(
+    city: str,
+    condition: str = typer.Argument(..., help="Weather condition to search for (e.g., 'sunny', 'rain', 'cloudy')"),
+    days: int = typer.Option(14, "--days", "-d", help="Maximum days to search (default 14)")
+):
+    """
+    Find the next day in the forecast with a specific weather condition.
+    
+    Examples:
+    - weather when "New York" "sunny"
+    - weather when "Tokyo" "rain" --days 7
+    """
+    spinner = yaspin()
+    spinner.start()
+    
+    res = requests.get(f"http://api.weatherapi.com/v1/forecast.json?key={api_key}&q={city}&lang={lang}&days={days}")
+    
+    spinner.stop()
+    data = res.json()
+    
+    matching_day = find_condition_in_forecast(data, condition, days)
+    
+    if matching_day:
+        display_single_day_forecast(data["location"], matching_day)
+    else:
+        print(f"\n{translations['when-info']['not_found'].format(condition=condition, days=days)}\n")
 
 if __name__ == "__main__":
     app()

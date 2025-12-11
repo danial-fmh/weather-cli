@@ -38,5 +38,9 @@
         "chance_rain": "Chance of Rain",
         "chance_snow": "Chance of Snow",
         "max_wind": "Max Wind Speed"
+    },
+    "when-info": {
+        "found": "🔍 Next day with matching condition in {name}, {region}, {country}",
+        "not_found": "❌ No day found with condition '{condition}' in the next {days} days."
     }
 }
