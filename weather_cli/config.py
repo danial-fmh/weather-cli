@@ -14,6 +14,7 @@ if not os.path.exists(".env"):
     with open(".env", "w") as f:
         pass
     set_key(".env", "TOOL_LANGUAGE", "en")
+    set_key(".env", "TEMPERATURE_UNIT", "celsius")
 
 def load_translation():
     load_dotenv()
@@ -50,6 +51,15 @@ def setup():
         )
         set_key(".env", "TOOL_LANGUAGE", lang_selected)
         print(translations["menu-setup"]["menu-lang"]["confirmation"])
+
+    elif selected == translations["menu-setup"]["choices"][2]:
+        temp_choices = ["celsius", "fahrenheit", "kelvin"]
+        temp_selected = inquirer.list_input(
+            message=translations["menu-setup"]["menu-temp"]["message"],
+            choices=temp_choices
+        )
+        set_key(".env", "TEMPERATURE_UNIT", temp_selected)
+        print(translations["menu-setup"]["menu-temp"]["confirmation"])
 
 if __name__ == "__main__":
     typer.run(setup)
